@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El misterio de las cartas</title>
+<style>
+  :root {
+    --bg: #101827;
+    --panel: #1b2940;
+    --panel2: #243650;
+    --gold: #f2c66d;
+    --text: #f5f7fb;
+    --muted: #b8c4d6;
+    --accent: #70d6c2;
+    --line: rgba(255,255,255,.13);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 14px 40px;
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at top, #263b59 0, var(--bg) 55%);
+  }
+  main { max-width: 900px; margin: auto; }
+  header { text-align: center; margin: 8px 0 26px; }
+  .eyebrow { color: var(--gold); letter-spacing: .16em; text-transform: uppercase; font-size: .76rem; font-weight: 700; }
+  h1 { margin: 8px 0; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; }
+  header p { color: var(--muted); margin: 10px auto 0; max-width: 620px; }
+  .panel {
+    background: rgba(27,41,64,.94); border: 1px solid var(--line);
+    border-radius: 18px; padding: 22px; margin: 16px 0;
+    box-shadow: 0 12px 30px rgba(0,0,0,.18);
+  }
+  label { display: block; font-weight: 650; margin-bottom: 8px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .field { flex: 1 1 190px; }
+  input {
+    width: 100%; padding: 13px 14px; border-radius: 10px;
+    border: 1px solid #60718a; background: #101b2b; color: white;
+    font: inherit; font-size: 1.05rem;
+  }
+  button {
+    border: 0; border-radius: 10px; padding: 13px 20px;
+    background: var(--gold); color: #202333; font: inherit;
+    font-weight: 800; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.07); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .hint, .error { font-size: .9rem; margin-top: 9px; }
+  .hint { color: var(--muted); }
+  .error { color: #ffb4a9; min-height: 1.3em; }
+  .results { display: none; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 12px; }
+  .metric { background: var(--panel2); border-radius: 13px; padding: 16px; }
+  .metric .name { color: var(--muted); font-size: .86rem; }
+  .metric .value { color: var(--gold); font-size: 1.8rem; font-weight: 850; margin-top: 4px; }
+  h2 { margin: 0 0 14px; font-size: 1.25rem; }
+  .fixed-list { display: flex; flex-wrap: wrap; gap: 9px; }
+  .fixed {
+    background: rgba(112,214,194,.13); color: #9ef0df;
+    border: 1px solid rgba(112,214,194,.55); padding: 9px 14px;
+    border-radius: 999px; font-weight: 800;
+  }
+  .explain { color: var(--muted); line-height: 1.55; }
+  .rounds { display: grid; gap: 12px; }
+  .round {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    background: rgba(255,255,255,.025);
+  }
+  .round strong { color: var(--gold); }
+  .positions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pos {
+    min-width: 34px; text-align: center; padding: 6px 8px;
+    border-radius: 7px; background: #344761; font-variant-numeric: tabular-nums;
+  }
+  .pos.is-fixed { background: #176b61; color: white; font-weight: 800; }
+  .formula {
+    font-family: Georgia, serif; text-align: center; font-size: clamp(1rem, 3vw, 1.3rem);
+    background: #101b2b; padding: 15px 10px; border-radius: 10px; overflow-wrap: anywhere;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 24px; }
+  @media (max-width: 520px) { .panel { padding: 17px; } button { width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Magia matemática</div>
+    <h1>El misterio de las cartas</h1>
+    <p>¿Cuántas rondas hacen falta para que cualquier carta llegue a una posición fija?</p>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <div class="field">
+        <label for="cards">Número de cartas</label>
+        <input id="cards" type="number" min="3" step="3" value="21" inputmode="numeric">
+      </div>
+      <button id="calculate" type="button">Descubrir el truco</button>
+    </div>
+    <div class="hint">El número debe ser un múltiplo de 3. Se reparten las cartas en tres columnas y se recoge siempre la columna elegida en medio.</div>
+    <div id="error" class="error" role="alert"></div>
+  </section>
+
+  <div id="results" class="results">
+    <section class="panel">
+      <h2>El resultado</h2>
+      <div class="metrics">
+        <div class="metric">
+          <div class="name">Total de cartas</div>
+          <div class="value" id="total">21</div>
+        </div>
+        <div class="metric">
+          <div class="name">Rondas mínimas garantizadas</div>
+          <div class="value" id="moves">3</div>
+        </div>
+        <div class="metric">
+          <div class="name">Punto(s) fijo(s)</div>
+          <div class="value" id="fixedCount">1</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>¿Dónde termina la carta?</h2>
+      <p class="explain">Después de las rondas indicadas, cualquier posición inicial habrá llegado a uno de estos puntos fijos:</p>
+      <div id="fixedPoints" class="fixed-list"></div>
+      <p id="fixedNote" class="explain"></p>
+    </section>
+
+    <section class="panel">
+      <h2>La transformación matemática</h2>
+      <div class="formula" id="formula">f(p) = 8 + ⌊(p − 1) / 3⌋</div>
+      <p class="explain">La posición nueva depende de la fila en la que aparece la carta. Colocar la columna elegida en medio desplaza esa columna detrás de las primeras cartas del mazo.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Evolución de todas las posiciones</h2>
+      <p class="explain">Cada número representa la posición a la que puede llegar una carta según su posición inicial. Los números resaltados son puntos fijos.</p>
+      <div id="history" class="rounds"></div>
+    </section>
+  </div>
+
+  <footer>Una regla sencilla, muchas posiciones posibles y un resultado matemáticamente predecible.</footer>
+</main>
+
+<script>
+(function () {
+  const input = document.getElementById('cards');
+  const button = document.getElementById('calculate');
+  const error = document.getElementById('error');
+  const results = document.getElementById('results');
+
+  // Una ronda: repartir por filas en 3 columnas y recoger la columna elegida en medio.
+  function nextPosition(p, n) {
+    const rows = n / 3;
+    return rows + 1 + Math.floor((p - 1) / 3);
+  }
+
+  function calculate() {
+    const n = Number(input.value);
+    error.textContent = '';
+    results.style.display = 'none';
+
+    if (!Number.isInteger(n) || n < 3 || n % 3 !== 0) {
+      error.textContent = 'Introduce un número entero, mayor o igual que 3 y múltiplo de 3.';
+      input.focus();
+      return;
+    }
+    if (n > 3000) {
+      error.textContent = 'Para mantener la demostración clara, utiliza 3000 cartas o menos.';
+      input.focus();
+      return;
+    }
+
+    // Encontrar todos los puntos fijos p tales que f(p) = p.
+    const fixed = [];
+    for (let p = 1; p <= n; p++) {
+      if (nextPosition(p, n) === p) fixed.push(p);
+    }
+
+    // Calcular cuántas rondas necesita cada posición inicial para llegar a un punto fijo.
+    const stepsByStart = [];
+    let maxSteps = 0;
+    for (let start = 1; start <= n; start++) {
+      let p = start;
+      let steps = 0;
+      while (!fixed.includes(p) && steps <= 100) {
+        p = nextPosition(p, n);
+        steps++;
+      }
+      stepsByStart.push({ start, end: p, steps });
+      if (steps > maxSteps) maxSteps = steps;
+    }
+
+    // Historial: mostrar cómo se transforma el conjunto de posiciones posibles.
+    let positions = Array.from({ length: n }, (_, i) => i + 1);
+    const history = [];
+    history.push({ label: 'Inicio', values: positions.slice() });
+    for (let r = 1; r <= maxSteps; r++) {
+      positions = positions.map(p => nextPosition(p, n));
+      history.push({ label: 'Después de la ronda ' + r, values: positions.slice() });
+    }
+
+    document.getElementById('total').textContent = n;
+    document.getElementById('moves').textContent = maxSteps;
+    document.getElementById('fixedCount').textContent = fixed.length;
+    document.getElementById('formula').textContent =
+      'f(p) = ' + (n / 3 + 1) + ' + ⌊(p − 1) / 3⌋';
+
+    const fixedContainer = document.getElementById('fixedPoints');
+    fixedContainer.replaceChildren();
+    fixed.forEach(p => {
+      const span = document.createElement('span');
+      span.className = 'fixed';
+      span.textContent = 'Posición ' + p;
+      fixedContainer.appendChild(span);
+    });
+
+    const note = document.getElementById('fixedNote');
+    if (fixed.length === 1) {
+      note.textContent = 'En este caso hay un único punto fijo: todas las cartas terminan exactamente en la posición ' + fixed[0] + '.';
+    } else {
+      note.textContent = 'En este caso hay dos puntos fijos. Según la posición inicial, la carta termina en uno u otro; ambos son posiciones centrales del mazo.';
+    }
+
+    const historyContainer = document.getElementById('history');
+    historyContainer.replaceChildren();
+    history.forEach((round, index) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'round';
+      const heading = document.createElement('strong');
+      heading.textContent = round.label + ' — ' + new Set(round.values).size + ' posiciones posibles';
+      wrapper.appendChild(heading);
+
+      const row = document.createElement('div');
+      row.className = 'positions';
+      // Si hay muchas cartas, mostrar todas hasta 120; después, indicar que se omiten para facilitar la lectura.
+      const valuesToShow = round.values.length <= 120
+        ? round.values
+        : [...round.values.slice(0, 60), ...round.values.slice(-60)];
+      valuesToShow.forEach(p => {
+        const span = document.createElement('span');
+        span.className = 'pos' + (fixed.includes(p) ? ' is-fixed' : '');
+        span.textContent = p;
+        row.appendChild(span);
+      });
+      wrapper.appendChild(row);
+
+      if (round.values.length > 120) {
+        const small = document.createElement('div');
+        small.className = 'hint';
+        small.textContent = 'Se muestran las primeras 60 y las últimas 60 posiciones.';
+        wrapper.appendChild(small);
+      }
+      historyContainer.appendChild(wrapper);
+    });
+
+    results.style.display = 'block';
+  }
+
+  button.addEventListener('click', calculate);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter') calculate();
+  });
+  calculate();
+})();
+</script>
+</body>
+</html>
