@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14243a">
+<title>¿Magia o matemáticas? | El misterio de las 21 cartas</title>
+<style>
+:root{--navy:#14243a;--blue:#24445f;--gold:#d9aa53;--teal:#267c78;--paper:#f5f3ed;--ink:#172235;--muted:#637187;--line:#dce1e7}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.hero{background:radial-gradient(circle at 85% 15%,#315477,transparent 34%),linear-gradient(130deg,#102036,#26485d);color:white;padding:55px 20px}
+.wrap{width:min(1000px,calc(100% - 32px));margin:auto}.kicker{color:#f1d18b;text-transform:uppercase;letter-spacing:.18em;font-size:.76rem;font-weight:800}
+h1{font:600 clamp(2.5rem,7vw,5rem)/1.02 Georgia,serif;margin:12px 0} .hero p{color:#d9e3ed;max-width:700px;font-size:1.1rem;margin:0}
+main{padding:30px 0 65px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,28px);margin:20px 0;box-shadow:0 12px 30px #14243a12}
+h2{font:600 clamp(1.5rem,4vw,2.1rem)/1.15 Georgia,serif;color:var(--navy);margin:0 0 7px}h3{color:var(--navy);margin:0 0 7px}.muted{color:var(--muted);margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:17px}.step{background:#f7f9fb;border:1px solid var(--line);border-radius:12px;padding:13px}.step b{display:block;color:var(--teal);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.note{background:#fbf6e9;border-left:4px solid var(--gold);padding:12px 15px;margin-top:16px;color:#5d4b2b;border-radius:0 9px 9px 0}
+.gamebar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0 10px}.pill{background:#eef2f6;color:#40516a;border-radius:99px;padding:5px 11px;font-size:.83rem;font-weight:750}
+.progress{height:8px;background:#e8edf1;border-radius:99px;overflow:hidden;margin:12px 0 20px}.progress span{display:block;height:100%;background:var(--teal);width:0;transition:width .2s}
+.instruction{font-weight:800;color:var(--navy);font-size:1.08rem;margin:0 0 5px}.help{color:var(--muted);margin:0 0 16px}
+.deck{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.playcard{aspect-ratio:3/4;border:1px solid #d4d9df;border-radius:8px;background:linear-gradient(145deg,#fff,#f8f8f5);display:flex;flex-direction:column;justify-content:space-between;padding:5px;font:700 clamp(.8rem,2vw,1.1rem) Georgia,serif;box-shadow:0 3px 7px #15243a12;min-width:0}
+.playcard .suit{font-size:clamp(1rem,3vw,1.6rem);align-self:center}.playcard .bottom{transform:rotate(180deg);align-self:flex-end}.red{color:#b53b43}.black{color:#202c3d}
+.deck .playcard{cursor:pointer}.deck .playcard:focus{outline:3px solid var(--gold);outline-offset:2px}
+.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pile{border:2px solid var(--line);border-radius:13px;background:#f8fafb;padding:10px 6px;text-align:center;cursor:pointer}.pile:hover{border-color:var(--teal)}
+.pilecards{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:8px}.pilecards .playcard{box-shadow:none;padding:3px}.pilecards .playcard .bottom{display:none}.pilecards .playcard .suit{font-size:1rem}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:800}.primary{background:var(--teal);color:white}.secondary{background:#edf1f5;color:#31445c}
+.result{display:none;background:linear-gradient(135deg,#17344d,#245e60);color:white;border-radius:14px;padding:20px;text-align:center;margin-top:18px}.result.show{display:block}.result .headline{font:2rem Georgia,serif;color:#f5d48e}.revealed{display:grid;place-items:center;background:white;color:#b53b43;border-radius:10px;width:72px;height:100px;margin:12px auto;font:700 2rem Georgia,serif}
+.mathgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formula{background:#f4f7f8;border-radius:12px;padding:17px;text-align:center;font:1.3rem Georgia,serif;color:var(--navy);overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:800;color:var(--navy)}details p,.mathnote{color:var(--muted);font-size:.94rem}
+.calculator{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:14px}.calculator label{display:block;font-weight:750;font-size:.88rem;margin-bottom:5px}.calculator input{width:180px;padding:10px;border:1px solid #cbd3dc;border-radius:8px;font:inherit}
+.output{margin-top:14px;padding:14px;background:#e4f2ef;border:1px solid #c8e2dc;border-radius:11px;color:#174c49}
+footer{background:var(--navy);color:#cbd7e2;text-align:center;padding:22px}footer span{color:#f1d18b}
+@media(max-width:650px){.steps{grid-template-columns:1fr}.deck{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.columns{gap:6px}.pile{padding:8px 3px}.pilecards{gap:3px}.pilecards .playcard{font-size:.72rem}.mathgrid{grid-template-columns:1fr}}
+@media(max-width:370px){.deck{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body>
+<header class="hero"><div class="wrap"><div class="kicker">Rally de Matemáticas · Reto interactivo</div>
+<h1>¿Magia o<br>matemáticas?</h1><p>El misterio de las 21 cartas. Elige una carta, sigue las instrucciones y descubre cómo un procedimiento matemático puede revelar su posición sin conocerla.</p></div></header>
+<main class="wrap">
+<section class="panel"><h2>Antes de comenzar</h2><p class="muted">Puedes realizar el truco con una baraja física o probar la versión digital aquí mismo.</p>
+<div class="steps"><div class="step"><b>1. Elige</b>Piensa en una de las 21 cartas. No digas cuál es.</div><div class="step"><b>2. Distribuye</b>Reparte una por una en tres columnas, de izquierda a derecha y de arriba hacia abajo.</div><div class="step"><b>3. Indica</b>Di en qué columna está tu carta y recoge ese montón en medio.</div></div>
+<div class="note"><strong>Regla:</strong> conserva el orden de las cartas dentro de cada columna. Repite el procedimiento tres veces.</div></section>
+
+<section class="panel" id="juego"><h2>¡Haz el truco!</h2><p class="muted">Selecciona una carta y luego indica en qué montón aparece.</p>
+<div class="gamebar"><span class="pill" id="roundLabel">Elige tu carta</span><span class="pill">21 cartas</span></div><div class="progress"><span id="progress"></span></div>
+<p class="instruction" id="instruction">Elige una carta para comenzar.</p><p class="help" id="help">Toca cualquiera de las cartas. Recuerda cuál elegiste: esa será tu carta secreta.</p>
+<div class="deck" id="deck"></div><div class="columns" id="columns" hidden></div>
+<div class="actions"><button class="btn primary" id="restart">Reiniciar truco</button><button class="btn secondary" id="physical">Instrucciones para la baraja física</button></div>
+<div class="note" id="physicalNote" hidden><strong>Con una baraja física:</strong> usa 21 cartas. Reparte una por una en tres columnas. Pregunta en qué columna está la carta y recoge los montones colocando el elegido en medio. Repite tres veces. Al final, cuenta desde arriba: la carta elegida estará en la posición 11.</div>
+<div class="result" id="result" aria-live="polite"><div class="headline">¡La encontramos!</div><div class="revealed" id="revealed"></div><p id="resultText"></p><p>Después de tres rondas, cualquier carta llega a la posición central.</p></div>
+</section>
+
+<section class="panel"><h2>¿Dónde está la magia?</h2><p class="muted">La carta no se mueve al azar: su posición sigue una regla matemática.</p>
+<div class="mathgrid" style="margin-top:16px"><div><h3>La regla de una ronda</h3><div class="formula">f(p) = 8 + ⌊(p − 1)/3⌋</div><p class="mathnote">Para 21 cartas, si la carta está en la posición p, después de repartir y recoger el montón elegido en medio, su nueva posición es f(p).</p></div>
+<div><h3>Cómo se estrechan las posibilidades</h3><div class="formula">1–21 → 8–14 → 10–12 → 11</div><p class="mathnote">No importa dónde estaba al principio: después de tres rondas, todas las posiciones iniciales conducen a la posición 11.</p></div></div>
+<details><summary>¿Qué significa “punto fijo”?</summary><p>Es una posición que no cambia al aplicar el procedimiento. La posición 11 cumple f(11) = 11. Una vez que la carta llega ahí, otra ronda la deja en el mismo lugar.</p></details>
+<details><summary>¿Por qué se coloca el montón elegido en medio?</summary><p>Al recoger los montones, el montón elegido queda precedido exactamente por 7 cartas. La fila donde estaba la carta determina cuántas cartas más hay antes de ella; por eso su nueva posición depende de la fila.</p></details></section>
+
+<section class="panel"><h2>¿Y si usamos otro número de cartas?</h2><p class="muted">Experimenta con cualquier múltiplo de 3 y observa los puntos fijos y las rondas necesarias.</p>
+<div class="calculator"><div><label for="nCards">Número de cartas (múltiplo de 3)</label><input id="nCards" type="number" min="3" max="3000" step="3" value="21"></div><button class="btn primary" id="calculate">Calcular</button></div><div class="output" id="output" aria-live="polite"></div>
+<p class="mathnote">Se utiliza la regla f(p) = N/3 + 1 + ⌊(p − 1)/3⌋, donde N es el total de cartas. El número de rondas es el máximo necesario entre todas las posiciones iniciales.</p></section>
+
+<section class="panel"><h2>Las matemáticas detrás del truco</h2><div class="steps"><div class="step"><b>Matemáticas</b>Funciones, iteraciones, puntos fijos y demostraciones.</div><div class="step"><b>Computación</b>Algoritmos, simulación y análisis de procesos repetitivos.</div><div class="step"><b>Actuaría</b>Modelación de escenarios y análisis de comportamientos deterministas.</div></div><p class="muted" style="margin-top:16px">Para llevarte: ¿qué otros procedimientos repetitivos pueden producir un resultado predecible?</p></section>
+</main><footer><span>Matemáticas en acción</span> · Rally de Matemáticas</footer>
+
+<script>
+(()=>{
+const suits=[['♠','black'],['♥','red'],['♣','black']],ranks=['A','2','3','4','5','6','7'];
+const original=Array.from({length:21},(_,i)=>({id:i,rank:ranks[i%7],suit:suits[Math.floor(i/7)][0],color:suits[Math.floor(i/7)][1]}));
+let cards=[],chosen=null,round=0;
+const $=id=>document.getElementById(id);
+function card(c,compact=false){return `<div class="playcard ${c.color}"><span>${c.rank}${c.suit}</span><span class="suit">${c.suit}</span><span class="bottom">${c.rank}${c.suit}</span></div>`}
+function start(){cards=original.slice();chosen=null;round=0;$('deck').hidden=false;$('columns').hidden=true;$('result').classList.remove('show');$('roundLabel').textContent='Elige tu carta';$('progress').style.width='0%';$('instruction').textContent='Elige una carta para comenzar.';$('help').textContent='Toca cualquiera de las cartas. Recuerda cuál elegiste.';$('deck').innerHTML=cards.map((c,i)=>`<div class="playcard ${c.color}" role="button" tabindex="0" data-id="${c.id}"><span>${c.rank}${c.suit}</span><span class="suit">${c.suit}</span><span class="bottom">${c.rank}${c.suit}</span></div>`).join('');
+$('deck').querySelectorAll('[data-id]').forEach(el=>{const pick=()=>{chosen=Number(el.dataset.id);deal()};el.addEventListener('click',pick);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})})}
+function deal(){round++;const piles=[[],[],[]];cards.forEach((c,i)=>piles[i%3].push(c));$('deck').hidden=true;$('columns').hidden=false;$('roundLabel').textContent=`Ronda ${round} de 3`;$('progress').style.width=`${(round-1)*100/3}%`;$('instruction').textContent=`Ronda ${round}: ¿en qué montón está tu carta?`;$('help').textContent='Identifica la columna que contiene tu carta y toca ese montón. El montón elegido quedará en medio.';
+$('columns').innerHTML=piles.map((pile,j)=>`<button class="pile" type="button" data-pile="${j}"><h3>Montón ${j+1}</h3><span class="pill">${pile.length} cartas</span><div class="pilecards">${pile.map(c=>card(c,true)).join('')}</div></button>`).join('');
+$('columns').querySelectorAll('[data-pile]').forEach(btn=>btn.addEventListener('click',()=>{const j=Number(btn.dataset.pile),other=[0,1,2].filter(k=>k!==j);cards=[...piles[other[0]],...piles[j],...piles[other[1]]];if(round<3)deal();else reveal()}))}
+function reveal(){const i=cards.findIndex(c=>c.id===chosen),c=cards[i];$('columns').hidden=true;$('roundLabel').textContent='Truco completado';$('progress').style.width='100%';$('instruction').textContent='¡Lo lograste!';$('help').textContent='Reinicia para probar con otra carta.';$('revealed').textContent=c.rank+c.suit;$('revealed').style.color=c.color==='red'?'#b53b43':'#202c3d';$('resultText').textContent=`Tu carta está en la posición ${i+1}.`;$('result').classList.add('show')}
+$('restart').addEventListener('click',start);
+$('physical').addEventListener('click',()=>{$('physicalNote').hidden=!$('physicalNote').hidden;$('physical').textContent=$('physicalNote').hidden?'Instrucciones para la baraja física':'Ocultar instrucciones'});
+function f(p,N){return N/3+1+Math.floor((p-1)/3)}
+function calc(){const N=Number($('nCards').value),out=$('output');if(!Number.isInteger(N)||N<3||N%3!==0||N>3000){out.textContent='Escribe un entero múltiplo de 3 entre 3 y 3000.';return}
+const fixed=[];for(let p=1;p<=N;p++)if(f(p,N)===p)fixed.push(p);let max=0;for(let p0=1;p0<=N;p0++){let p=p0,k=0;while(!fixed.includes(p)&&k<100){p=f(p,N);k++}max=Math.max(max,k)}
+out.innerHTML=`Con <strong>${N} cartas</strong> hay <strong>${fixed.length} punto(s) fijo(s)</strong>: <strong>${fixed.join(' y ')}</strong>.<br>Se necesitan como máximo <strong>${max} ronda(s)</strong> para que cualquier posición inicial llegue a un punto fijo.<br><small>Regla: f(p) = ${N/3+1} + ⌊(p − 1)/3⌋.</small>`}
+$('calculate').addEventListener('click',calc);$('nCards').addEventListener('keydown',e=>{if(e.key==='Enter')calc()});start();calc();
+})();
+</script></body></html>
